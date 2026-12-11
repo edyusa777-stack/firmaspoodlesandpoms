@@ -15,7 +15,14 @@ export function appUrl(): string {
 }
 
 function fromAddress(): string {
-  return process.env.RESEND_FROM || "Poodles & Poms <no-reply@poodlesandpoms.com>";
+  const configured = process.env.RESEND_FROM?.trim();
+  if (!configured) {
+    return "Poodles & Poms <no-reply@firmas.goklic.online>";
+  }
+  if (configured.includes("<") && configured.includes(">")) {
+    return configured;
+  }
+  return `Poodles & Poms <${configured}>`;
 }
 
 function esc(value: string): string {
@@ -39,7 +46,7 @@ function layoutHtml(inner: string): string {
   <table width="100%" cellpadding="0" cellspacing="0" style="max-width:580px;background:#ffffff;border-radius:18px;overflow:hidden;border:1px solid #e9dfc8;">
     <tr><td style="background:#1d1a17;padding:26px 20px;text-align:center;">
       <div style="color:#e3c878;font-size:15px;letter-spacing:5px;font-family:Georgia,serif;">🐾 POODLES &amp; POMS</div>
-      <div style="color:#faf6ee;font-size:10px;letter-spacing:3px;margin-top:6px;font-family:Helvetica,Arial,sans-serif;">CRIADERO &amp; BOUTIQUE EXCLUSIVA DE CANINOS</div>
+      <div style="color:#faf6ee;font-size:10px;letter-spacing:3px;margin-top:6px;font-family:Helvetica,Arial,sans-serif;">CRIADOS CON AMOR</div>
     </td></tr>
     <tr><td style="padding:34px 32px;color:#2a2622;font-size:15px;line-height:1.65;font-family:Helvetica,Arial,sans-serif;">${inner}</td></tr>
     <tr><td style="padding:16px;text-align:center;background:#faf6ee;color:#9a7a2e;font-size:11px;font-family:Helvetica,Arial,sans-serif;">
