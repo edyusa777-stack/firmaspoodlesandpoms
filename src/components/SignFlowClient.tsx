@@ -27,7 +27,7 @@ export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
   const previewDatos = useMemo(() => ({ ...doc.datos, ...datos }), [doc.datos, datos]);
 
   const falta = esVisita
-    ? ["nombre_cliente", "dni", "correo", "telefono"].some((k) => !datos[k]?.trim())
+    ? ["nombre_cliente", "dni", "correo", "telefono", "redes_sociales"].some((k) => !datos[k]?.trim())
     : false;
 
   const enviar = async () => {
@@ -122,7 +122,7 @@ export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
                 value={datos.nombre_cliente ?? ""} onChange={set("nombre_cliente")} />
             </label>
             <label className="block">
-              <span className={labelCls}>DNI / Documento <span className="text-gold-600">*</span></span>
+              <span className={labelCls}>DNI / Documento de identidad <span className="text-gold-600">*</span></span>
               <input className={inputCls} placeholder="N.º de documento"
                 value={datos.dni ?? ""} onChange={set("dni")} />
             </label>
@@ -131,10 +131,15 @@ export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
               <input className={inputCls} placeholder="+51 999 999 999" type="tel"
                 value={datos.telefono ?? ""} onChange={set("telefono")} />
             </label>
-            <label className="block sm:col-span-2">
+            <label className="block">
               <span className={labelCls}>Correo electrónico <span className="text-gold-600">*</span></span>
               <input className={inputCls} type="email" placeholder="tu@correo.com"
                 value={datos.correo ?? doc.datos.correo ?? ""} onChange={set("correo")} />
+            </label>
+            <label className="block">
+              <span className={labelCls}>Redes sociales <span className="text-gold-600">*</span></span>
+              <input className={inputCls} placeholder="Ej: @usuario (Instagram / TikTok / Facebook)"
+                value={datos.redes_sociales ?? ""} onChange={set("redes_sociales")} />
             </label>
             <label className="block">
               <span className={labelCls}>Fecha y hora de visita</span>
