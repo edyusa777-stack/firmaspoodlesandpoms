@@ -94,7 +94,7 @@ export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
       <header className="mb-6 text-center">
         <div className="flex justify-center"><Logo size="lg" /></div>
         <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-gold-600 sm:text-xs">
-          Criadero &amp; Boutique Exclusiva de Caninos
+          Criados con amor
         </p>
         <h1 className="mt-4 font-display text-2xl font-semibold text-charcoal-900 sm:text-3xl">
           {TIPO_LABEL[doc.tipo]}
