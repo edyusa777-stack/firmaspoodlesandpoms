@@ -29,7 +29,7 @@ export default function DocumentView({
           <Logo size="lg" />
         </div>
         <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-gold-600 sm:text-xs">
-          Criadero &amp; Boutique Exclusiva de Caninos
+          Criados con amor
         </p>
       </header>
 
