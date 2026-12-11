@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import Logo from "@/components/Logo";
@@ -37,22 +36,22 @@ export default function LoginPage() {
 
   return (
     <main className="grid min-h-screen bg-cream-50 lg:grid-cols-2">
-      <div className="relative hidden lg:block">
-        <Image
-          src="/images/brand-hero.jpg"
-          alt="Poodles & Poms"
-          fill
-          priority
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-charcoal-950/60 via-transparent to-transparent" />
-        <div className="absolute bottom-10 left-10 right-10 text-cream-50">
-          <p className="font-display text-3xl font-semibold">
+      <div className="relative hidden flex-col justify-between bg-gradient-to-br from-charcoal-950 via-charcoal-900 to-charcoal-800 p-12 text-cream-50 lg:flex">
+        <div className="inline-flex w-fit items-center gap-2 rounded-full border border-gold-400/30 bg-white/5 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.25em] text-gold-300">
+          🐾 Poodles &amp; Poms
+        </div>
+
+        <div className="my-auto max-w-lg">
+          <p className="font-display text-4xl font-semibold leading-tight text-cream-50">
             "Cada firma cuenta una historia." 🐾
           </p>
-          <p className="mt-2 text-sm text-cream-100/80">
-            Poodles &amp; Poms — Criadero &amp; Boutique Exclusiva de Caninos
+          <p className="mt-4 text-sm leading-relaxed text-cream-100/75">
+            Gestión documental, actas de visita y contratos de reserva con respaldo digital para cada ejemplar.
           </p>
+        </div>
+
+        <div className="border-t border-cream-100/15 pt-5 text-sm text-cream-100/80">
+          Poodles &amp; Poms — <span className="font-semibold text-gold-300">Criados con amor</span>
         </div>
       </div>
 
