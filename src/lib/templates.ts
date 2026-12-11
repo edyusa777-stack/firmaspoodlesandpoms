@@ -6,6 +6,7 @@ export const VARIABLES_DISPONIBLES = [
   "dni",
   "telefono",
   "correo",
+  "redes_sociales",
   "fecha_visita",
   "cachorro",
   "raza",
@@ -23,7 +24,7 @@ export const DEFAULT_TEMPLATES: Record<DocumentType, { titulo: string; contenido
     contenido: `ACTA DE VISITA
 Poodles & Poms — Criadero & Boutique Exclusiva de Caninos
 
-En la fecha {{fecha}}, yo, {{nombre_cliente}}, identificado(a) con documento de identidad N.º {{dni}}, con teléfono / WhatsApp {{telefono}} y correo electrónico {{correo}}, he sido recibido(a) en las instalaciones de Poodles & Poms.
+En la fecha {{fecha}}, yo, {{nombre_cliente}}, identificado(a) con documento de identidad N.º {{dni}}, con teléfono / WhatsApp {{telefono}}, correo electrónico {{correo}} y redes sociales {{redes_sociales}}, he sido recibido(a) en las instalaciones de Poodles & Poms.
 
 Declaro que he sido informado(a) sobre las normas de higiene, manejo y bienestar animal exigidas durante la visita, y me comprometo a cumplirlas en su totalidad, incluyendo el uso de calzado sanitario, desinfección de manos y acompañamiento permanente del personal del criadero.
 
