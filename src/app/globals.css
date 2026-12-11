@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+@theme {
+  /* Paleta de marca Poodles & Poms */
+  --color-cream-50: #fdfbf6;
+  --color-cream-100: #faf6ec;
+  --color-cream-200: #f3ecdc;
+  --color-cream-300: #e9dfc7;
+  --color-sand-400: #d3c3a1;
+  --color-gold-300: #e6cd85;
+  --color-gold-400: #d4b264;
+  --color-gold-500: #c2a04a;
+  --color-gold-600: #9c7f33;
+  --color-charcoal-700: #4a443c;
+  --color-charcoal-800: #332e28;
+  --color-charcoal-900: #1d1a17;
+  --color-charcoal-950: #131110;
+
+  --font-display: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: ui-sans-serif, system-ui, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background-color: var(--color-cream-50);
+}
+
+::selection {
+  background: var(--color-gold-300);
+  color: var(--color-charcoal-900);
+}
+
+/* ── Estilos de impresión limpios (botón "Imprimir / Descargar PDF") ── */
+@media print {
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+  }
+  .print-page {
+    padding: 0 !important;
+    background: #ffffff !important;
+  }
+  .print-area {
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    padding: 0 !important;
+  }
+  @page {
+    margin: 16mm;
+  }
+}
