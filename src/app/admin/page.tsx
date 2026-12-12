@@ -39,12 +39,20 @@ export default async function AdminDashboardPage() {
             Documentos de visita y separación emitidos por Poodles &amp; Poms.
           </p>
         </div>
-        <Link
-          href="/admin/nuevo"
-          className="rounded-full bg-charcoal-900 px-5 py-3 text-sm font-bold text-gold-300 shadow transition hover:bg-charcoal-800"
-        >
-          ＋ Nuevo documento
-        </Link>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/admin/ejemplares"
+            className="rounded-full border border-cream-300 bg-white px-5 py-3 text-sm font-bold text-charcoal-900 shadow-sm transition hover:border-gold-400 hover:text-gold-600"
+          >
+            🐾 Ejemplares y turnos
+          </Link>
+          <Link
+            href="/admin/nuevo"
+            className="rounded-full bg-charcoal-900 px-5 py-3 text-sm font-bold text-gold-300 shadow transition hover:bg-charcoal-800"
+          >
+            ＋ Nuevo documento
+          </Link>
+        </div>
       </div>
 
       <div className="mb-8 grid gap-4 sm:grid-cols-3">
