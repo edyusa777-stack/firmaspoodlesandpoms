@@ -17,7 +17,6 @@ export default function AdminEjemplaresPage() {
   const [selectedSlug, setSelectedSlug] = useState<string>("");
   const [queueData, setQueueData] = useState<QueueDetail | null>(null);
 
-  // Formulario nuevo ejemplar
   const [nombre, setNombre] = useState("");
   const [raza, setRaza] = useState("Poodle Toy");
   const [sexo, setSexo] = useState("Macho");
@@ -263,7 +262,6 @@ export default function AdminEjemplaresPage() {
         )}
 
         <div className="grid gap-10 lg:grid-cols-12">
-          {/* Formulario crear ejemplar + upload R2 */}
           <section className="lg:col-span-6">
             <form
               onSubmit={handleCreateExemplar}
@@ -338,4 +336,192 @@ export default function AdminEjemplaresPage() {
                   <select
                     value={moneda}
                     onChange={(e) => setMoneda(e.target.value === "USD" ? "USD" : "PEN")}
-                    className="mt-1 w-full rounded-xl border border-cream-3
+                    className="mt-1 w-full rounded-xl border border-cream-300 bg-cream-50/60 px-3 py-2.5 text-sm text-charcoal-900"
+                  >
+                    <option value="PEN">PEN (S/)</option>
+                    <option value="USD">USD ($)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-charcoal-800">Precio total *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    required
+                    value={precioTotal}
+                    onChange={(e) => setPrecioTotal(e.target.value)}
+                    placeholder="2500.00"
+                    className="mt-1 w-full rounded-xl border border-cream-300 bg-cream-50/60 px-3.5 py-2.5 text-sm text-charcoal-900"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-bold text-charcoal-800">Separación *</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="1"
+                    required
+                    value={montoSeparacion}
+                    onChange={(e) => setMontoSeparacion(e.target.value)}
+                    placeholder="500.00"
+                    className="mt-1 w-full rounded-xl border border-cream-300 bg-cream-50/60 px-3.5 py-2.5 text-sm text-charcoal-900"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-charcoal-800">
+                  Fotos y videos (Cloudflare R2)
+                </label>
+                <input
+                  type="file"
+                  accept="image/*,video/mp4,video/webm,video/quicktime"
+                  multiple
+                  disabled={uploading}
+                  onChange={handleFileUpload}
+                  className="mt-1 block w-full rounded-xl border border-cream-300 bg-cream-50 p-2 text-xs text-charcoal-800 file:mr-3 file:rounded-lg file:border-0 file:bg-charcoal-900 file:px-3 file:py-1.5 file:text-xs file:font-bold file:text-gold-300"
+                />
+                {uploading && (
+                  <p className="mt-1 text-xs font-semibold text-gold-600">
+                    Subiendo archivos a R2...
+                  </p>
+                )}
+
+                {multimedia.length > 0 && (
+                  <div className="mt-3 flex flex-wrap gap-2.5">
+                    {multimedia.map((m, idx) => (
+                      <div
+                        key={`${m.url}-${idx}`}
+                        className="relative h-16 w-20 overflow-hidden rounded-xl border border-cream-300 bg-cream-100"
+                      >
+                        {m.tipo === "video" ? (
+                          <div className="flex h-full w-full items-center justify-center bg-charcoal-900 text-[10px] font-bold text-gold-300">
+                            VIDEO
+                          </div>
+                        ) : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={m.url} alt="" className="h-full w-full object-cover" />
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => removeMedia(idx)}
+                          className="absolute right-1 top-1 rounded-full bg-charcoal-900/80 px-1.5 py-0.5 text-[10px] font-bold text-white"
+                          title="Quitar"
+                        >
+                          ×
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div>
+                <label className="block text-xs font-bold text-charcoal-800">Descripción</label>
+                <textarea
+                  rows={2}
+                  value={descripcion}
+                  onChange={(e) => setDescripcion(e.target.value)}
+                  placeholder="Temperamento, vacunas al día, línea genealógica..."
+                  className="mt-1 w-full rounded-xl border border-cream-300 bg-cream-50/60 px-3.5 py-2.5 text-sm text-charcoal-900"
+                />
+              </div>
+
+              <button
+                type="submit"
+                disabled={saving || uploading}
+                className="w-full rounded-full bg-charcoal-900 px-6 py-3.5 text-xs font-bold uppercase tracking-wider text-gold-300 shadow-lg transition hover:bg-charcoal-800 disabled:opacity-50"
+              >
+                {saving ? "Guardando ejemplar..." : "Publicar ejemplar"}
+              </button>
+            </form>
+          </section>
+
+          <section className="lg:col-span-6">
+            <div className="rounded-[2rem] border border-cream-300 bg-white p-7 shadow-sm">
+              <h2 className="font-display text-2xl font-semibold text-charcoal-900">
+                Cola cronológica de turnos
+              </h2>
+              <p className="mt-1 text-xs text-charcoal-700">
+                Selecciona un ejemplar para revisar su lista de espera, avanzar turnos o generar el
+                acuerdo de separación.
+              </p>
+
+              {loading ? (
+                <p className="mt-6 text-xs text-charcoal-700">Cargando ejemplares...</p>
+              ) : exemplars.length === 0 ? (
+                <p className="mt-6 rounded-2xl bg-cream-50 p-4 text-xs text-charcoal-700">
+                  Aún no hay ejemplares registrados. Publica el primero en el panel izquierdo.
+                </p>
+              ) : (
+                <>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    {exemplars.map((ej) => (
+                      <button
+                        key={ej.id}
+                        type="button"
+                        onClick={() => setSelectedSlug(ej.slug)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                          ej.slug === selectedSlug
+                            ? "bg-charcoal-900 text-gold-300"
+                            : "border border-cream-300 bg-cream-50 text-charcoal-800 hover:border-gold-400"
+                        }`}
+                      >
+                        {ej.nombre} ({ej.estado})
+                      </button>
+                    ))}
+                  </div>
+
+                  {queueData && (
+                    <div className="mt-6 space-y-4">
+                      <div className="flex items-center justify-between rounded-2xl border border-cream-200 bg-cream-50 px-4 py-3 text-xs">
+                        <span>
+                          Ejemplar: <strong>{queueData.exemplar.nombre}</strong> · Estado:{" "}
+                          <strong>{queueData.exemplar.estado}</strong>
+                        </span>
+                        <Link
+                          href={`/ejemplares/${queueData.exemplar.slug}`}
+                          className="font-bold text-gold-600 underline"
+                        >
+                          Abrir ficha pública
+                        </Link>
+                      </div>
+
+                      {queueData.cola.length === 0 ? (
+                        <p className="rounded-2xl border border-cream-200 p-4 text-xs text-charcoal-700">
+                          No hay turnos activos ni en espera para este ejemplar.
+                        </p>
+                      ) : (
+                        <ul className="space-y-3">
+                          {queueData.cola.map((turno) => (
+                            <li
+                              key={turno.id}
+                              className="rounded-2xl border border-cream-200 bg-cream-50/70 p-4 text-xs"
+                            >
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <div>
+                                  <span className="font-bold text-charcoal-900">
+                                    #{turno.posicionCola} · {turno.nombreCliente}
+                                  </span>{" "}
+                                  <span className="text-charcoal-700/70">({turno.codigo})</span>
+                                </div>
+                                <span
+                                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
+                                    turno.estado === "ACTIVO"
+                                      ? "bg-emerald-100 text-emerald-800"
+                                      : "bg-amber-100 text-amber-800"
+                                  }`}
+                                >
+                                  {turno.estado}
+                                </span>
+                              </div>
+
+                              <p className="mt-1.5 text-charcoal-700">
+                                Tel: <strong>{turno.telefono}</strong> · Correo:{" "}
+                                <strong>{turno.email}</strong>
+                                {turno.distrito ? ` · ${turno.distrito}` : ""}
+                              </p>
+
+                              {turno.notas && (
+                                <p className="mt-1 italic text-charcoal-700/80">“{
