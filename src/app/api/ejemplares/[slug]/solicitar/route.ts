@@ -1,4 +1,4 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, eq } from "drizzle-orm";
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/db";
 import { exemplars, reservationRequests } from "@/db/schema";
@@ -77,9 +77,9 @@ export async function POST(
     return NextResponse.json({ error: "Ejemplar no encontrado" }, { status: 404 });
   }
 
-  if (exemplar.estado === "ENTREGADO") {
+  if (exemplar.estado === "RESERVADO" || exemplar.estado === "ENTREGADO") {
     return NextResponse.json(
-      { error: "Este ejemplar ya fue entregado y no admite nuevas solicitudes" },
+      { error: "Este ejemplar ya está reservado o entregado y no admite nuevas solicitudes" },
       { status: 409 }
     );
   }
@@ -156,8 +156,8 @@ export async function POST(
     })
     .returning();
 
-  const enEsperaAntes = existentes.filter((r) =>
-    ["ACTIVO", "EN_ESPERA"].includes(r.estado)
+  const enEsperaAntes = existentes.filter(
+    (r) => r.estado === "ACTIVO" || r.estado === "EN_ESPERA"
   );
   const posicionCola = enEsperaAntes.length + 1;
 
@@ -190,13 +190,11 @@ export async function POST(
   const colaActualizada = await db
     .select()
     .from(reservationRequests)
-    .where(
-      eq(reservationRequests.exemplarId, exemplar.id)
-    )
+    .where(eq(reservationRequests.exemplarId, exemplar.id))
     .orderBy(asc(reservationRequests.turnoNumero), asc(reservationRequests.creadoEn));
 
-  const colaActiva = colaActualizada.filter((r) =>
-    inArray(r.estado, ["ACTIVO", "EN_ESPERA"])
+  const colaActiva = colaActualizada.filter(
+    (r) => r.estado === "ACTIVO" || r.estado === "EN_ESPERA"
   );
 
   return NextResponse.json(
