@@ -101,7 +101,7 @@ export async function PATCH(
       .update(reservationRequests)
       .set({
         dni: dniFinal,
-        estado: "SEPARACION_GENERADA",
+        estado: "APROBADO",
         documentoId: doc.id,
         actualizadoEn: new Date(),
       })
@@ -111,7 +111,7 @@ export async function PATCH(
     const [updatedExemplar] = await db
       .update(exemplars)
       .set({
-        estado: "SEPARADO",
+        estado: "RESERVADO",
         bloqueadoHasta: null,
         actualizadoEn: new Date(),
       })
@@ -144,7 +144,7 @@ export async function PATCH(
   }
 
   if (body.accion === "AVANZAR_COLA") {
-    const nuevoEstado = body.motivo === "VENCIDO" ? "VENCIDO" : "CANCELADO";
+    const nuevoEstado = body.motivo === "EXPIRADO" ? "EXPIRADO" : "CANCELADO";
 
     await db
       .update(reservationRequests)
