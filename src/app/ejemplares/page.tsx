@@ -16,8 +16,8 @@ const ESTADO_BADGE: Record<string, { label: string; classes: string }> = {
     label: "Con turno activo · Cola abierta",
     classes: "bg-amber-50 text-amber-800 border-amber-200",
   },
-  SEPARADO: {
-    label: "Separado",
+  RESERVADO: {
+    label: "Reservado",
     classes: "bg-charcoal-900 text-gold-300 border-charcoal-800",
   },
 };
@@ -37,7 +37,7 @@ export default async function EjemplaresCatalogPage() {
       <header className="border-b border-cream-200 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
           <Link href="/">
-            <Logo size="sm" />
+            <Logo size="md" />
           </Link>
           <div className="flex items-center gap-3">
             <Link
