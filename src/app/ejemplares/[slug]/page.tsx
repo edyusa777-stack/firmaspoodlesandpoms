@@ -113,7 +113,7 @@ export default function EjemplarDetallePage() {
     <main className="min-h-screen bg-cream-50">
       <header className="border-b border-cream-200 bg-white/80 backdrop-blur">
         <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/"><Logo size="sm" /></Link>
+          <Link href="/"><Logo size="md" /></Link>
           <Link href="/ejemplares" className="rounded-full border border-cream-300 bg-white px-4 py-2 text-xs font-bold text-charcoal-800 transition hover:border-gold-400 hover:text-gold-600">
             ← Ver todos los ejemplares
           </Link>
@@ -241,9 +241,9 @@ export default function EjemplarDetallePage() {
               <div className="mt-4 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-xs font-semibold text-red-700">{errorMsg}</div>
             )}
 
-            {exemplar.estado === "SEPARADO" || exemplar.estado === "ENTREGADO" ? (
+            {exemplar.estado === "RESERVADO" || exemplar.estado === "ENTREGADO" ? (
               <div className="mt-6 rounded-2xl border border-cream-300 bg-cream-100 p-5 text-center text-xs font-semibold text-charcoal-800">
-                Este ejemplar ya cuenta con una separación confirmada y no admite más turnos por el momento.
+                Este ejemplar ya cuenta con una reserva confirmada y no admite más turnos por el momento.
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="mt-5 space-y-3.5">
