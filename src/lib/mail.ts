@@ -179,7 +179,55 @@ export async function sendClientConfirmationEmail(params: {
 }
 
 /* ------------------------------------------------------------------ */
-/* 4) Webhook opcional (WhatsApp / Telegram / Zapier...)              */
+/* 4) Correo de REGISTRO DE TURNO / COLA DE SEPARACIÓN               */
+/* ------------------------------------------------------------------ */
+export async function sendReservationQueueEmail(params: {
+  to: string;
+  nombre: string;
+  codigo: string;
+  ejemplarNombre: string;
+  posicionCola: number;
+  esActivo: boolean;
+  expiraEn?: string | null;
+  slugEjemplar: string;
+}): Promise<{ skipped: boolean }> {
+  const { to, nombre, codigo, ejemplarNombre, posicionCola, esActivo, expiraEn, slugEjemplar } = params;
+  const urlEjemplar = `${appUrl()}/ejemplares/${slugEjemplar}`;
+  const expiraTexto = expiraEn
+    ? new Date(expiraEn).toLocaleString("es-PE", { dateStyle: "medium", timeStyle: "short" })
+    : null;
+
+  const estadoHtml = esActivo
+    ? `<p>Tu turno está <strong>ACTIVO (Posición #${posicionCola})</strong> para separar a <strong>${esc(ejemplarNombre)}</strong>.${
+        expiraTexto ? `<br>Ventana de prioridad vigente hasta: <strong>${esc(expiraTexto)}</strong>.` : ""
+      }</p>`
+    : `<p>Quedaste registrado en la <strong>cola cronológica (Posición #${posicionCola})</strong> para <strong>${esc(ejemplarNombre)}</strong>. Si el turno anterior no concreta dentro de su plazo, tu turno avanzará automáticamente.</p>`;
+
+  const html = layoutHtml(`
+    ${h2(`🐾 Solicitud ${esc(codigo)} registrada`)}
+    <p>Hola, ${esc(nombre)}.</p>
+    ${estadoHtml}
+    <p style="text-align:center;margin:28px 0;"><a href="${urlEjemplar}" style="${BTN}">🐶 Ver ficha y estado de cola</a></p>
+    <p style="font-size:12px;color:#8a8177;">Código de seguimiento: <code>${esc(codigo)}</code></p>
+  `);
+
+  const client = getResend();
+  if (!client) {
+    console.log(`[mail] RESEND_API_KEY no configurada. Correo de turno omitido → ${to} | ${codigo}`);
+    return { skipped: true };
+  }
+  const { error } = await client.emails.send({
+    from: fromAddress(),
+    to,
+    subject: `🐾 Turno #${posicionCola} (${codigo}): ${ejemplarNombre} — Poodles & Poms`,
+    html,
+  });
+  if (error) throw new Error(`Resend (turno): ${error.message}`);
+  return { skipped: false };
+}
+
+/* ------------------------------------------------------------------ */
+/* 5) Webhook opcional (WhatsApp / Telegram / Zapier...)              */
 /* ------------------------------------------------------------------ */
 export async function notifyWebhook(payload: Record<string, unknown>): Promise<void> {
   const url = process.env.WEBHOOK_NOTIFY_URL;
