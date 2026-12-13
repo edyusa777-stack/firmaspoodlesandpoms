@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import Logo from "@/components/Logo";
 
@@ -25,6 +24,12 @@ export default function HomePage() {
               🐾 Acceso administrador
             </Link>
             <Link
+              href="/ejemplares"
+              className="rounded-full border border-cream-300 bg-white px-6 py-3.5 text-sm font-bold text-charcoal-800 transition hover:border-gold-400 hover:text-gold-600"
+            >
+              Ver ejemplares
+            </Link>
+            <Link
               href="/login"
               className="rounded-full border border-cream-300 bg-white px-6 py-3.5 text-sm font-bold text-charcoal-800 transition hover:border-gold-400 hover:text-gold-600"
             >
@@ -38,19 +43,39 @@ export default function HomePage() {
 
         <div className="relative">
           <div className="absolute -inset-3 rounded-[2.5rem] bg-gold-300/30" aria-hidden="true" />
-          <div className="relative overflow-hidden rounded-[2rem] border border-cream-300 shadow-[0_30px_80px_rgba(29,26,23,0.18)]">
-            <Image
-              src="/images/brand-hero.jpg"
-              alt="Poodle y Pomerania en estudio crema de Poodles & Poms"
-              width={1200}
-              height={900}
-              priority
-              className="h-auto w-full object-cover"
-            />
+          <div className="relative flex min-h-[340px] flex-col justify-between overflow-hidden rounded-[2rem] border border-cream-300 bg-gradient-to-br from-cream-50 via-cream-100 to-gold-300/35 p-8 shadow-[0_30px_80px_rgba(29,26,23,0.14)] sm:min-h-[380px] sm:p-10">
+            <div>
+              <span className="inline-block rounded-full border border-gold-400/50 bg-white/80 px-3.5 py-1 text-[11px] font-bold uppercase tracking-[0.2em] text-gold-600">
+                Poodles &amp; Poms · Estudio
+              </span>
+              <h2 className="mt-5 font-display text-2xl font-semibold leading-snug text-charcoal-900 sm:text-3xl">
+                Respaldo digital y{" "}
+                <span className="italic text-gold-600">transparencia en cada entrega</span>
+              </h2>
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-charcoal-700">
+                Centraliza actas de visita, turnos de separación y acuerdos firmados con registro
+                verificable en un solo lugar.
+              </p>
+            </div>
+
+            <div className="mt-8 grid grid-cols-2 gap-3 pt-2 text-xs">
+              <div className="rounded-2xl border border-cream-300/90 bg-white/85 p-3.5">
+                <p className="font-bold uppercase tracking-wider text-gold-600">Turnos</p>
+                <p className="mt-1 font-semibold text-charcoal-900">Orden cronológico claro</p>
+              </div>
+              <div className="rounded-2xl border border-cream-300/90 bg-white/85 p-3.5">
+                <p className="font-bold uppercase tracking-wider text-gold-600">Respaldo</p>
+                <p className="mt-1 font-semibold text-charcoal-900">Expediente digital seguro</p>
+              </div>
+            </div>
           </div>
           <div className="absolute -bottom-4 left-6 rounded-2xl border border-cream-300 bg-white/95 px-5 py-3 shadow-lg backdrop-blur">
-            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold-600">Evidencia legal</p>
-            <p className="mt-0.5 text-sm font-semibold text-charcoal-900">Firma + timestamp + IP</p>
+            <p className="text-[10px] font-bold uppercase tracking-[0.25em] text-gold-600">
+              Evidencia legal
+            </p>
+            <p className="mt-0.5 text-sm font-semibold text-charcoal-900">
+              Firma + timestamp + IP
+            </p>
           </div>
         </div>
       </div>
