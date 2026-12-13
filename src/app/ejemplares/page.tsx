@@ -198,7 +198,7 @@ export default async function EjemplaresCatalogPage() {
       </section>
 
       <footer className="border-t border-cream-200 py-6 text-center text-xs text-charcoal-700/60">
-        © {new Date().getFullYear()} Poodles &amp; Poms — Criadero &amp; Boutique Exclusiva de Caninos
+        © {new Date().getFullYear()} Poodles &amp; Poms — Criados con amor
       </footer>
     </main>
   );
