@@ -29,6 +29,7 @@ function Field({
 export default function NewDocumentClient({ templates }: { templates: TemplateDTO[] }) {
   const [tipo, setTipo] = useState<DocumentType>("VISITA");
   const [datos, setDatos] = useState<Record<string, string>>({});
+  const [subiendoFoto, setSubiendoFoto] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [resultado, setResultado] = useState<{ token: string; id: string } | null>(null);
@@ -47,6 +48,36 @@ export default function NewDocumentClient({ templates }: { templates: TemplateDT
     setDatos({});
     setError(null);
     setResultado(null);
+  };
+
+  const subirFotoCachorro = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setSubiendoFoto(true);
+    setError(null);
+    try {
+      const formData = new FormData();
+      formData.append("file", file);
+      formData.append("slug", datos.cachorro?.trim() || datos.raza?.trim() || "cachorro");
+
+      const res = await fetch("/api/media/upload", {
+        method: "POST",
+        body: formData,
+      });
+      const json = await res.json();
+      if (!res.ok || !json?.item?.url) {
+        setError(json?.error ?? "No se pudo subir la foto del cachorro");
+        return;
+      }
+
+      setDatos((d) => ({ ...d, foto_url: json.item.url }));
+    } catch {
+      setError("Error de red al subir la foto.");
+    } finally {
+      setSubiendoFoto(false);
+      e.target.value = "";
+    }
   };
 
   const enviar = async () => {
@@ -79,7 +110,9 @@ export default function NewDocumentClient({ templates }: { templates: TemplateDT
     setTimeout(() => setCopiado(false), 2200);
   };
 
-  const linkFirma = resultado ? `${typeof window !== "undefined" ? window.location.origin : ""}/firmar/${resultado.token}` : "";
+  const linkFirma = resultado
+    ? `${typeof window !== "undefined" ? window.location.origin : ""}/firmar/${resultado.token}`
+    : "";
 
   return (
     <div className="grid gap-8 lg:grid-cols-2">
@@ -115,38 +148,134 @@ export default function NewDocumentClient({ templates }: { templates: TemplateDT
           {tipo === "VISITA" ? (
             <>
               <div className="sm:col-span-2">
-                <Field label="Correo del visitante" type="email" required placeholder="cliente@correo.com"
-                  value={datos.correo ?? ""} onChange={set("correo")} />
+                <Field
+                  label="Correo del visitante"
+                  type="email"
+                  required
+                  placeholder="cliente@correo.com"
+                  value={datos.correo ?? ""}
+                  onChange={set("correo")}
+                />
               </div>
-              <Field label="Nombre (pre-rellenado, opcional)" placeholder="Nombre completo"
-                value={datos.nombre_cliente ?? ""} onChange={set("nombre_cliente")} />
-              <Field label="Cachorro de interés (opcional)" placeholder="Ej: Nala — Poodle Toy"
-                value={datos.cachorro ?? ""} onChange={set("cachorro")} />
+              <Field
+                label="Nombre (pre-rellenado, opcional)"
+                placeholder="Nombre completo"
+                value={datos.nombre_cliente ?? ""}
+                onChange={set("nombre_cliente")}
+              />
+              <Field
+                label="Cachorro de interés (opcional)"
+                placeholder="Ej: Nala — Poodle Toy"
+                value={datos.cachorro ?? ""}
+                onChange={set("cachorro")}
+              />
               <div className="sm:col-span-2">
-                <Field label="Fecha y hora sugerida de visita (opcional)" type="datetime-local"
-                  value={datos.fecha_visita ?? ""} onChange={set("fecha_visita")} />
+                <Field
+                  label="Fecha y hora sugerida de visita (opcional)"
+                  type="datetime-local"
+                  value={datos.fecha_visita ?? ""}
+                  onChange={set("fecha_visita")}
+                />
               </div>
             </>
           ) : (
             <>
-              <Field label="Nombre del comprador" required placeholder="Nombre completo"
-                value={datos.nombre_cliente ?? ""} onChange={set("nombre_cliente")} />
-              <Field label="DNI / Documento" required placeholder="N.º de documento"
-                value={datos.dni ?? ""} onChange={set("dni")} />
-              <Field label="Correo" type="email" required placeholder="comprador@correo.com"
-                value={datos.correo ?? ""} onChange={set("correo")} />
-              <Field label="Teléfono / WhatsApp" required placeholder="+51 999 999 999"
-                value={datos.telefono ?? ""} onChange={set("telefono")} />
-              <Field label="Cachorro (nombre / código)" required placeholder="Ej: Koda — PP-012"
-                value={datos.cachorro ?? ""} onChange={set("cachorro")} />
-              <Field label="Raza / Variedad" required placeholder="Ej: Pomerania / Poodle Toy"
-                value={datos.raza ?? ""} onChange={set("raza")} />
-              <Field label="Monto de separación" required placeholder="Ej: S/ 4,500.00"
-                value={datos.monto_separacion ?? ""} onChange={set("monto_separacion")} />
-              <Field label="Saldo pendiente" placeholder="Ej: S/ 2,000.00"
-                value={datos.saldo_pendiente ?? ""} onChange={set("saldo_pendiente")} />
-              <Field label="Fecha límite de pago" type="date"
-                value={datos.fecha_limite ?? ""} onChange={set("fecha_limite")} />
+              <Field
+                label="Nombre del comprador"
+                required
+                placeholder="Nombre completo"
+                value={datos.nombre_cliente ?? ""}
+                onChange={set("nombre_cliente")}
+              />
+              <Field
+                label="DNI / Documento"
+                required
+                placeholder="N.º de documento"
+                value={datos.dni ?? ""}
+                onChange={set("dni")}
+              />
+              <Field
+                label="Correo"
+                type="email"
+                required
+                placeholder="comprador@correo.com"
+                value={datos.correo ?? ""}
+                onChange={set("correo")}
+              />
+              <Field
+                label="Teléfono / WhatsApp"
+                required
+                placeholder="+51 999 999 999"
+                value={datos.telefono ?? ""}
+                onChange={set("telefono")}
+              />
+              <Field
+                label="Cachorro (nombre / código)"
+                required
+                placeholder="Ej: Koda — PP-012"
+                value={datos.cachorro ?? ""}
+                onChange={set("cachorro")}
+              />
+              <Field
+                label="Raza / Variedad"
+                required
+                placeholder="Ej: Pomerania / Poodle Toy"
+                value={datos.raza ?? ""}
+                onChange={set("raza")}
+              />
+              <Field
+                label="Monto de separación"
+                required
+                placeholder="Ej: S/ 4,500.00"
+                value={datos.monto_separacion ?? ""}
+                onChange={set("monto_separacion")}
+              />
+              <Field
+                label="Saldo pendiente"
+                placeholder="Ej: S/ 2,000.00"
+                value={datos.saldo_pendiente ?? ""}
+                onChange={set("saldo_pendiente")}
+              />
+              <Field
+                label="Fecha límite de pago"
+                type="date"
+                value={datos.fecha_limite ?? ""}
+                onChange={set("fecha_limite")}
+              />
+
+              <div className="rounded-xl border border-cream-300 bg-cream-50/70 p-3.5">
+                <span className={labelCls}>Foto del cachorro (anexo)</span>
+                <div className="mt-2 flex items-center gap-3">
+                  {datos.foto_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={datos.foto_url}
+                      alt="Foto del cachorro"
+                      className="h-14 w-14 rounded-lg border border-gold-400/70 object-cover"
+                    />
+                  ) : (
+                    <div className="grid h-14 w-14 place-items-center rounded-lg border border-dashed border-cream-300 bg-white text-lg">
+                      🐾
+                    </div>
+                  )}
+                  <div className="flex-1">
+                    <label className="inline-flex cursor-pointer items-center rounded-full border border-gold-500/70 bg-white px-3 py-1.5 text-xs font-bold text-charcoal-900 transition hover:bg-gold-50">
+                      <span>{subiendoFoto ? "Subiendo…" : "📷 Subir foto"}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
+                        onChange={subirFotoCachorro}
+                        disabled={subiendoFoto}
+                        className="hidden"
+                      />
+                    </label>
+                    <p className="mt-1 text-[11px] text-charcoal-700/70">
+                      {datos.foto_url ? "Foto lista para el anexo" : "JPG, PNG, WEBP o GIF"}
+                    </p>
+                  </div>
+                </div>
+              </div>
+
               <div className="sm:col-span-2">
                 <label className="block">
                   <span className={labelCls}>Observaciones</span>
@@ -172,7 +301,7 @@ export default function NewDocumentClient({ templates }: { templates: TemplateDT
         <button
           type="button"
           onClick={enviar}
-          disabled={enviando}
+          disabled={enviando || subiendoFoto}
           className="mt-6 w-full rounded-full bg-charcoal-900 px-6 py-3.5 text-sm font-bold text-gold-300 shadow transition hover:bg-charcoal-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {enviando ? "Guardando y enviando…" : "💾 Guardar y enviar por correo"}
@@ -200,7 +329,10 @@ export default function NewDocumentClient({ templates }: { templates: TemplateDT
               </Link>
               <button
                 type="button"
-                onClick={() => { setResultado(null); setDatos({}); }}
+                onClick={() => {
+                  setResultado(null);
+                  setDatos({});
+                }}
                 className="rounded-full px-4 py-2 text-xs font-bold text-gold-600 underline"
               >
                 Crear otro
@@ -220,6 +352,7 @@ export default function NewDocumentClient({ templates }: { templates: TemplateDT
             titulo={plantilla?.titulo ?? ""}
             contenido={plantilla?.contenido ?? ""}
             datos={datos}
+            tipo={tipo}
           />
         </div>
       </section>
