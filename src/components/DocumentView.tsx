@@ -1,5 +1,8 @@
+"use client";
+
 import { renderTemplate } from "@/lib/templates";
 import type { DocumentType } from "@/lib/types";
+import BreedAnnexSheet, { type ExemplarAnnexInfo } from "./BreedAnnexSheet";
 import Logo from "./Logo";
 
 interface DocumentViewProps {
@@ -9,6 +12,8 @@ interface DocumentViewProps {
   tipo?: DocumentType;
   firma?: string | null;
   firmaLabel?: string;
+  exemplar?: ExemplarAnnexInfo | null;
+  mostrarAnexoRaza?: boolean;
 }
 
 function SelloEmisor() {
@@ -19,7 +24,6 @@ function SelloEmisor() {
       </p>
 
       <div className="relative flex h-28 w-full max-w-[270px] items-center justify-center rounded-md border border-cream-300 bg-cream-50/40 px-3">
-        {/* Sello circular institucional */}
         <svg
           viewBox="0 0 120 120"
           className="pointer-events-none absolute right-3 top-1/2 h-24 w-24 -translate-y-1/2 -rotate-12 text-gold-600/35"
@@ -72,7 +76,6 @@ function SelloEmisor() {
           </text>
         </svg>
 
-        {/* Rúbrica manuscrita vectorizada */}
         <svg
           viewBox="0 0 260 110"
           className="relative z-10 h-24 w-auto text-charcoal-900"
@@ -99,11 +102,6 @@ function SelloEmisor() {
   );
 }
 
-/**
- * Render formal del documento con membrete de Poodles & Poms,
- * variables reemplazadas y (si existe) la firma digitalizada al pie.
- * En documentos de SEPARACION incluye el sello y firma del emisor.
- */
 export default function DocumentView({
   titulo,
   contenido,
@@ -111,54 +109,84 @@ export default function DocumentView({
   tipo,
   firma,
   firmaLabel = "Firma del cliente",
+  exemplar,
+  mostrarAnexoRaza,
 }: DocumentViewProps) {
   const texto = renderTemplate(contenido, datos);
-  const mostrarSelloEmisor =
-    tipo === "SEPARACION" ||
-    /separaci[oó]n|reserva/i.test(titulo);
+  const esSeparacion = tipo === "SEPARACION" || /separaci[oó]n|reserva/i.test(titulo);
+  const incluirAnexo = mostrarAnexoRaza ?? esSeparacion;
 
   return (
-    <article className="print-area rounded-2xl border border-cream-300 bg-white p-6 shadow-[0_18px_50px_rgba(29,26,23,0.08)] sm:p-10">
-      <header className="border-b-2 border-gold-400/70 pb-5 text-center">
-        <div className="flex justify-center">
-          <Logo size="lg" />
+    <div className="print-area">
+      <style>{`
+        @media print {
+          .breed-annex-sheet {
+            break-before: page;
+            page-break-before: always;
+            box-shadow: none !important;
+          }
+        }
+      `}</style>
+
+      <article className="rounded-2xl border border-cream-300 bg-white p-6 shadow-[0_18px_50px_rgba(29,26,23,0.08)] sm:p-10">
+        <div className="mb-4 flex items-center justify-between gap-3 border-b border-cream-200 pb-3 print:hidden">
+          <span className="text-xs font-medium text-charcoal-700/70">
+            {incluirAnexo
+              ? "Incluye hoja técnica y guía de raza como anexo"
+              : "Documento oficial"}
+          </span>
+          <button
+            type="button"
+            onClick={() => window.print()}
+            className="rounded-full border border-gold-400/70 bg-cream-50 px-3.5 py-1.5 text-xs font-semibold text-charcoal-900 transition hover:bg-gold-100"
+          >
+            📄 Guardar / Imprimir PDF
+          </button>
         </div>
-        <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-gold-600 sm:text-xs">
-          Criados con amor
-        </p>
-      </header>
 
-      <h1 className="mt-6 text-center font-display text-xl font-semibold text-charcoal-900 sm:text-2xl">
-        {titulo}
-      </h1>
+        <header className="border-b-2 border-gold-400/70 pb-5 text-center">
+          <div className="flex justify-center">
+            <Logo size="lg" />
+          </div>
+          <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-gold-600 sm:text-xs">
+            Criados con amor
+          </p>
+        </header>
 
-      <div className="mt-6 whitespace-pre-line text-justify text-sm leading-relaxed text-charcoal-800 sm:text-[15px]">
-        {texto}
-      </div>
+        <h1 className="mt-6 text-center font-display text-xl font-semibold text-charcoal-900 sm:text-2xl">
+          {titulo}
+        </h1>
 
-      {(mostrarSelloEmisor || firma) && (
-        <footer
-          className={`mt-10 grid gap-6 border-t border-dashed border-cream-300 pt-6 ${
-            mostrarSelloEmisor && firma ? "sm:grid-cols-2" : "grid-cols-1"
-          }`}
-        >
-          {mostrarSelloEmisor && <SelloEmisor />}
+        <div className="mt-6 whitespace-pre-line text-justify text-sm leading-relaxed text-charcoal-800 sm:text-[15px]">
+          {texto}
+        </div>
 
-          {firma && (
-            <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-charcoal-700/70">
-                {firmaLabel}
-              </p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src={firma}
-                alt="Firma manuscrita del cliente"
-                className="h-28 w-auto max-w-full rounded-md border border-cream-300 bg-white object-contain"
-              />
-            </div>
-          )}
-        </footer>
-      )}
-    </article>
+        {(esSeparacion || firma) && (
+          <footer
+            className={`mt-10 grid gap-6 border-t border-dashed border-cream-300 pt-6 ${
+              esSeparacion && firma ? "sm:grid-cols-2" : "grid-cols-1"
+            }`}
+          >
+            {esSeparacion && <SelloEmisor />}
+
+            {firma && (
+              <div>
+                <p className="mb-2 text-xs font-semibold uppercase tracking-widest text-charcoal-700/70">
+                  {firmaLabel}
+                </p>
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={firma}
+                  alt="Firma manuscrita del cliente"
+                  className="h-28 w-auto max-w-full rounded-md border border-cream-300 bg-white object-contain"
+                />
+              </div>
+            )}
+          </footer>
+        )}
+      </article>
+
+      {incluirAnexo && <BreedAnnexSheet datos={datos} exemplar={exemplar} />}
+    </div>
   );
 }
