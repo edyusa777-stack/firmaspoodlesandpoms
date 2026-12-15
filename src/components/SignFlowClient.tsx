@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { ExemplarAnnexInfo } from "@/components/BreedAnnexSheet";
 import DocumentView from "@/components/DocumentView";
 import Logo from "@/components/Logo";
 import SignaturePad from "@/components/SignaturePad";
@@ -12,7 +13,13 @@ const inputCls =
 
 const labelCls = "mb-1 block text-xs font-bold uppercase tracking-wider text-charcoal-700/70";
 
-export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
+export default function SignFlowClient({
+  doc,
+  exemplar,
+}: {
+  doc: DocumentDTO;
+  exemplar?: ExemplarAnnexInfo | null;
+}) {
   const [datos, setDatos] = useState<Record<string, string>>({ ...doc.datos });
   const [firma, setFirma] = useState<string | null>(null);
   const [acepto, setAcepto] = useState(false);
@@ -60,7 +67,9 @@ export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
     return (
       <div className="mx-auto max-w-2xl">
         <div className="rounded-2xl border border-emerald-200 bg-white p-8 text-center shadow-sm sm:p-12">
-          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-3xl">✅</div>
+          <div className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-emerald-50 text-3xl">
+            ✅
+          </div>
           <h1 className="mt-5 font-display text-2xl font-semibold text-charcoal-900 sm:text-3xl">
             ¡Documento firmado correctamente!
           </h1>
@@ -76,12 +85,14 @@ export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
           <p className="mt-2 text-xs text-charcoal-700/60">
             Se envió una notificación al administrador de Poodles &amp; Poms con la evidencia de la firma.
           </p>
-          <div className="mt-8">
+          <div className="mt-8 text-left">
             <DocumentView
               titulo={doc.plantillaTitulo}
               contenido={doc.plantillaContenido}
               datos={previewDatos}
+              tipo={doc.tipo}
               firma={firma ?? doc.firma}
+              exemplar={exemplar}
             />
           </div>
         </div>
@@ -92,7 +103,9 @@ export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
   return (
     <div className="mx-auto max-w-3xl">
       <header className="mb-6 text-center">
-        <div className="flex justify-center"><Logo size="lg" /></div>
+        <div className="flex justify-center">
+          <Logo size="lg" />
+        </div>
         <p className="mt-2 text-[10px] font-semibold uppercase tracking-[0.35em] text-gold-600 sm:text-xs">
           Criados con amor
         </p>
@@ -104,58 +117,97 @@ export default function SignFlowClient({ doc }: { doc: DocumentDTO }) {
         </p>
       </header>
 
-      {/* Documento con variables ya reemplazadas */}
       <DocumentView
         titulo={doc.plantillaTitulo}
         contenido={doc.plantillaContenido}
         datos={previewDatos}
+        tipo={doc.tipo}
+        exemplar={exemplar}
       />
 
-      {/* Formulario solo en VISITA (en Separación los datos ya vienen completos) */}
       {esVisita && (
         <section className="mt-8 rounded-2xl border border-cream-300 bg-white p-6 shadow-sm sm:p-8">
           <h2 className="font-display text-lg font-semibold text-charcoal-900">Tus datos</h2>
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <label className="block sm:col-span-2">
-              <span className={labelCls}>Nombre completo <span className="text-gold-600">*</span></span>
-              <input className={inputCls} placeholder="Ej: María Fernández López"
-                value={datos.nombre_cliente ?? ""} onChange={set("nombre_cliente")} />
+              <span className={labelCls}>
+                Nombre completo <span className="text-gold-600">*</span>
+              </span>
+              <input
+                className={inputCls}
+                placeholder="Ej: María Fernández López"
+                value={datos.nombre_cliente ?? ""}
+                onChange={set("nombre_cliente")}
+              />
             </label>
             <label className="block">
-              <span className={labelCls}>DNI / Documento de identidad <span className="text-gold-600">*</span></span>
-              <input className={inputCls} placeholder="N.º de documento"
-                value={datos.dni ?? ""} onChange={set("dni")} />
+              <span className={labelCls}>
+                DNI / Documento de identidad <span className="text-gold-600">*</span>
+              </span>
+              <input
+                className={inputCls}
+                placeholder="N.º de documento"
+                value={datos.dni ?? ""}
+                onChange={set("dni")}
+              />
             </label>
             <label className="block">
-              <span className={labelCls}>Teléfono / WhatsApp <span className="text-gold-600">*</span></span>
-              <input className={inputCls} placeholder="+51 999 999 999" type="tel"
-                value={datos.telefono ?? ""} onChange={set("telefono")} />
+              <span className={labelCls}>
+                Teléfono / WhatsApp <span className="text-gold-600">*</span>
+              </span>
+              <input
+                className={inputCls}
+                placeholder="+51 999 999 999"
+                type="tel"
+                value={datos.telefono ?? ""}
+                onChange={set("telefono")}
+              />
             </label>
             <label className="block">
-              <span className={labelCls}>Correo electrónico <span className="text-gold-600">*</span></span>
-              <input className={inputCls} type="email" placeholder="tu@correo.com"
-                value={datos.correo ?? doc.datos.correo ?? ""} onChange={set("correo")} />
+              <span className={labelCls}>
+                Correo electrónico <span className="text-gold-600">*</span>
+              </span>
+              <input
+                className={inputCls}
+                type="email"
+                placeholder="tu@correo.com"
+                value={datos.correo ?? doc.datos.correo ?? ""}
+                onChange={set("correo")}
+              />
             </label>
             <label className="block">
-              <span className={labelCls}>Redes sociales <span className="text-gold-600">*</span></span>
-              <input className={inputCls} placeholder="Ej: @usuario (Instagram / TikTok / Facebook)"
-                value={datos.redes_sociales ?? ""} onChange={set("redes_sociales")} />
+              <span className={labelCls}>
+                Redes sociales <span className="text-gold-600">*</span>
+              </span>
+              <input
+                className={inputCls}
+                placeholder="Ej: @usuario (Instagram / TikTok / Facebook)"
+                value={datos.redes_sociales ?? ""}
+                onChange={set("redes_sociales")}
+              />
             </label>
             <label className="block">
               <span className={labelCls}>Fecha y hora de visita</span>
-              <input className={inputCls} type="datetime-local"
-                value={datos.fecha_visita ?? ""} onChange={set("fecha_visita")} />
+              <input
+                className={inputCls}
+                type="datetime-local"
+                value={datos.fecha_visita ?? ""}
+                onChange={set("fecha_visita")}
+              />
             </label>
             <label className="block">
               <span className={labelCls}>Ejemplar / cachorro de interés</span>
-              <input className={inputCls} placeholder="Ej: Nala — Poodle Toy"
-                value={datos.cachorro ?? ""} onChange={set("cachorro")} />
+              <input
+                className={inputCls}
+                placeholder="Ej: Nala — Poodle Toy"
+                value={datos.cachorro ?? ""}
+                onChange={set("cachorro")}
+              />
             </label>
           </div>
         </section>
       )}
 
-      {/* Firma */}
       <section className="mt-8 rounded-2xl border border-cream-300 bg-white p-6 shadow-sm sm:p-8">
         <h2 className="font-display text-lg font-semibold text-charcoal-900">✍️ Firma electrónica</h2>
         <p className="mt-1 text-xs text-charcoal-700/70">
