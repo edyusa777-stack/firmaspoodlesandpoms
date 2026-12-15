@@ -321,4 +321,46 @@ function buildFallbackProfile(rawBreed: string): BreedProfile {
         "Mantener la dieta indicada para su edad y transición gradual si se realiza algún cambio supervisado.",
       socialization:
         "Introducir nuevos estímulos de forma gradual, respetando sus tiempos de descanso.",
-      groom
+      grooming:
+        "Cepillado, limpieza e higiene acordes al tipo de manto y recomendaciones veterinarias.",
+    },
+  };
+}
+
+export function resolveBreedProfile(breedInput?: string): BreedProfile {
+  const norm = normalizeText(breedInput ?? "");
+  if (!norm) return buildFallbackProfile("Ejemplar");
+
+  if (norm.includes("poodle") || norm.includes("caniche")) {
+    return KNOWN_PROFILES[0];
+  }
+  if (norm.includes("pomeran") || norm.includes("spitz")) {
+    return KNOWN_PROFILES[1];
+  }
+  if (norm.includes("french") || norm.includes("bulldog frances") || norm.includes("frances")) {
+    return KNOWN_PROFILES[2];
+  }
+  if (norm.includes("chihuahua")) {
+    return KNOWN_PROFILES[3];
+  }
+
+  return buildFallbackProfile(breedInput!.trim());
+}
+
+export function resolveExemplarPhotoUrl(
+  multimedia?: MediaItem[] | null,
+  datos?: Record<string, string> | null
+): string | null {
+  if (Array.isArray(multimedia) && multimedia.length > 0) {
+    const firstImage = multimedia.find((m) => m.tipo === "image" && Boolean(m.url));
+    if (firstImage?.url) return firstImage.url;
+  }
+  const candidateKeys = ["foto_url", "fotoUrl", "imagen_url", "imagenUrl", "foto"];
+  if (datos) {
+    for (const k of candidateKeys) {
+      const val = datos[k]?.trim();
+      if (val) return val;
+    }
+  }
+  return null;
+}
